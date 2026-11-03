@@ -7,8 +7,6 @@ Configuration settings for backing up repositories from Bitbucket.
 
     **Known limitations:**
     
-    - Issues are not backed up
-    
     - SCM Backup supports Bitbucket Cloud (see `Hosting Options <https://bitbucket.org/product/guides/getting-started/overview#bitbucket-software-hosting-options>`_) only, the self-hosted options are **not** supported!
        ⇒ see :ref:`why-no-local-backup` 
 
@@ -61,8 +59,6 @@ Create an `API token <https://support.atlassian.com/bitbucket-cloud/docs/api-tok
 #.  Select Bitbucket as the app, and give the token at least the following permissions:
 
     - ``read:repository:bitbucket``
-    - ``read:wiki:bitbucket``
-    
     
 #. Put your Bitbucket username, email address, and the API token into the ``authName``, ``apiAuthName`` and ``password`` properties of the source in the config file.
 
