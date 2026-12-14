@@ -42,7 +42,7 @@ In this case, it shows a warning:
 
 .. image:: config-auth-warning.png
 
-To backup your private repositories as well, you need to authenticate with a user who has sufficient permissions to the workspace's repositories.
+To backup your private repositories as well, you need to authenticate with a user who has sufficient permissions to the workspace's repositories (note that `SSO users are not supported <https://community.atlassian.com/forums/discussion/3149693/x401-error-while-uploading-the-code>`).
 
 .. warning:: 
 
