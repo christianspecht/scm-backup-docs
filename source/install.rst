@@ -83,14 +83,47 @@ Omitting the directory `can cause problems <https://github.com/christianspecht/s
 Docker
 ++++++
 
-It's possible to run SCM Backup via Docker, but I *(SCM Backup maintainer)* don't have much Docker experience.
+The `Dockerfile contributed by lessismore-sparkvision <https://github.com/christianspecht/scm-backup/blob/master/src/ScmBackup/Dockerfile>`_ is included in the source tree from version 1.8.0 onwards.
+It builds a Linux image with Git installed. The following commands use Bash and a local Docker engine.
 
-Here are some example Dockerfiles from people who managed to get it to run. I'm not able to provide support for this - use at your own risk!
+Build the image from the root of a clean `SCM Backup source checkout <https://github.com/christianspecht/scm-backup>`_ (the directory containing ``src``).
+Keep your personal settings outside the checkout because the build copies files from it.
 
-- `Dockerfile by lessismore-sparkvision <https://github.com/christianspecht/scm-backup/blob/master/src/ScmBackup/Dockerfile>`_
-    - bundled with SCM Backup >= 1.8.0
-    - rudimentary documentation `here <https://github.com/christianspecht/scm-backup/pull/78#issuecomment-2160204165>`__, proper documentation will be added later
-    - `some PowerShell scripts with instructions <https://github.com/pbklink/scm-backup-linux-docker-scripts>`__ that assist with using this Dockerfile in Linux
+.. code-block:: bash
+
+    docker build -f src/ScmBackup/Dockerfile -t scmbackup:local .
+
+For the first run, create a directory for your backups and copy the sample settings to a new file on the host.
+
+.. code-block:: bash
+
+    mkdir -p "$HOME/scm-backup-data/backups"
+    cp -i src/ScmBackup/settings.yml "$HOME/scm-backup-data/settings.yml"
+
+Edit ``$HOME/scm-backup-data/settings.yml``. Configure your :ref:`sources <config-sources>` and replace the existing :ref:`localFolder <config-folder>` value with the path **inside the container**.
+
+.. code-block:: yaml
+
+    localFolder: /app/backups
+
+The container user needs read access to the settings file and write access to the backups directory.
+On Linux, if you own both, you can add ``--user "$(id -u):$(id -g)"`` immediately after ``--rm`` below to run with your user and group IDs.
+
+Run the backup with two `bind mounts <https://docs.docker.com/engine/storage/bind-mounts/>`_.
+
+.. code-block:: bash
+
+    docker run --rm \
+        --mount "type=bind,src=$HOME/scm-backup-data/settings.yml,dst=/app/settings.yml,readonly" \
+        --mount "type=bind,src=$HOME/scm-backup-data/backups,dst=/app/backups" \
+        scmbackup:local
+
+Docker removes the container when it exits. The files stay in ``$HOME/scm-backup-data/backups`` on the host.
+Keep this directory private because SCM Backup also copies your settings to ``_config`` there.
+
+The following community resources are also available. The SCM Backup maintainer cannot provide Docker support.
+
+- `PowerShell scripts and instructions for using the bundled Dockerfile on Linux <https://github.com/pbklink/scm-backup-linux-docker-scripts>`__
 - `Dockerfile by norbdev <https://github.com/christianspecht/scm-backup/issues/51>`_
 - `Dockerfile by juris <https://github.com/christianspecht/scm-backup/issues/49#issuecomment-830032953>`_
 - `Pre-made Docker image by Juro <https://hub.docker.com/r/juroapp/scm-backup>`_ [#prebuilt]_
